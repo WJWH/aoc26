@@ -1,5 +1,6 @@
 import gleam/int
 import gleam/list
+import gleam/pair
 import gleam/result
 import gleam/set
 
@@ -97,23 +98,41 @@ const all_buttons_without_no_press = [
 //   no_button_press,
 // ]
 
-fn recursive_button_pressing(current_number, button_presses_left) {
-  case button_presses_left {
-    0 -> [current_number]
-    _ -> {
-      all_buttons
-      |> list.map(fn(f) {
-        recursive_button_pressing(f(current_number), button_presses_left - 1)
-      })
-      |> list.flatten
-      |> list.unique
+fn recursive_button_pressing(
+  todos: List(#(Int, Int)),
+  numbers_seen: set.Set(#(Int, Int)),
+) {
+  case todos {
+    [] -> set.map(numbers_seen, pair.first) |> set.fold(0, int.add)
+    [#(number, button_presses_left), ..rest] -> {
+      case
+        button_presses_left == 0
+        || set.contains(numbers_seen, #(number, button_presses_left))
+      {
+        True ->
+          recursive_button_pressing(
+            rest,
+            set.insert(numbers_seen, #(number, button_presses_left)),
+          )
+        False -> {
+          let new_seen_set =
+            set.insert(numbers_seen, #(number, button_presses_left))
+          let new_buttons_pressed_left = button_presses_left - 1
+          all_buttons
+          |> list.map(fn(f) { #(f(number), new_buttons_pressed_left) })
+          // we ignore number/presses_left combinations we've already seen
+          |> list.filter(fn(n) { !set.contains(new_seen_set, n) })
+          |> list.append(rest)
+          |> recursive_button_pressing(new_seen_set)
+        }
+      }
     }
   }
 }
 
 // 20506 is too high
 pub fn pt_1(_input: String) {
-  recursive_button_pressing(0, 3) |> int.sum
+  recursive_button_pressing([#(0, 3)], set.new())
 }
 
 fn button_pressing_pt2(
