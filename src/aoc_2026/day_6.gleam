@@ -96,6 +96,7 @@ pub fn pt_1(input: Graph) {
   // the one in the middle is the one with the same distance to all corners
   let distances_from_corners =
     corners
+    |> list.take(3)
     |> list.map(flood_fill(input, _))
 
   input
@@ -116,10 +117,6 @@ fn safe_get(d, k) {
 
 fn pair_sum(a: #(Int, Int), b: #(Int, Int)) {
   #(a.0 + b.0, a.1 + b.1)
-}
-
-fn pair_minus(a: #(Int, Int), b: #(Int, Int)) {
-  #(a.0 - b.0, a.1 - b.1)
 }
 
 fn flip_coords_around_column(grid) {
@@ -154,7 +151,6 @@ pub fn pt_2(input: Graph) {
     |> dict.filter(fn(_key, value) { value == 2 })
     |> dict.keys
 
-  echo corners
   let top_left = result.lazy_unwrap(list.first(corners), fn() { panic })
   let distances_from_topleft = flood_fill(input, top_left)
   let top_right =
@@ -170,8 +166,10 @@ pub fn pt_2(input: Graph) {
   let distances_from_topright = flood_fill(input, top_right)
   let minimum_number = safe_get(distances_from_topright, top_left)
 
+  // we really only need coordinates for nodes 1, 2 ,3 and 2026, no need
+  // to compute the coordinates for any others
   let node_coords =
-    list.map(dict.keys(input), fn(node) {
+    list.map([1, 2, 3, 2026], fn(node) {
       let dist_from_topleft = safe_get(distances_from_topleft, node)
       let dist_from_topright = safe_get(distances_from_topright, node)
       let node_number = dist_from_topleft + dist_from_topright
