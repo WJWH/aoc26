@@ -46,4 +46,4 @@
 (assert (= Dy (/ (+ Ey By) 2.0)))
 
 (check-sat)
-(get-value (SHOVELx SHOVELy Bx By))
+(get-value (SHOVELx SHOVELy))
