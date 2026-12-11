@@ -256,46 +256,6 @@ pub fn pt_1(input: TraceMap) {
   score_map(deduced_map)
 }
 
-fn next_in_path(
-  map: TraceMap,
-  point,
-  coming_from: Direction,
-) -> #(#(Int, Int), Direction) {
-  let assert Ok(trace) = dict.get(map, point)
-  let #(row, col) = point
-  echo #(point, coming_from)
-  case trace, coming_from {
-    Damaged, _ -> panic as "should never happen, damaged in path"
-    Obstruction, _ -> panic as "should never happen, obstruction in path"
-    Vertical, Down -> #(#(row - 1, col), Down)
-    Vertical, Up -> #(#(row + 1, col), Up)
-    Horizontal, Left -> #(#(row, col + 1), Left)
-    Horizontal, Right -> #(#(row, col - 1), Right)
-    L, Up -> #(#(row, col + 1), Left)
-    L, Right -> #(#(row - 1, col), Down)
-    F, Right -> #(#(row + 1, col), Up)
-    F, Down -> #(#(row, col + 1), Left)
-    J, Up -> #(#(row, col - 1), Right)
-    J, Left -> #(#(row - 1, col), Down)
-    Seven, Left -> #(#(row + 1, col), Up)
-    Seven, Down -> #(#(row, col - 1), Right)
-    typ, dir ->
-      panic as { "weird path" <> string.inspect(typ) <> string.inspect(dir) }
-  }
-}
-
-// follow the trace until you encounter a Damaged point
-fn follow_trace(map: TraceMap, point: #(Int, Int), coming_from: Direction) {
-  case result.unwrap(dict.get(map, point), Obstruction) == Damaged {
-    True -> point
-    False -> {
-      let #(next_point, next_coming_from) =
-        next_in_path(map, point, coming_from)
-      follow_trace(map, next_point, next_coming_from)
-    }
-  }
-}
-
 fn move(point, direction) {
   let #(row, col) = point
   case direction {
